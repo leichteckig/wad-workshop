@@ -78,6 +78,9 @@ Cypress.Commands.add('loginByApi', (username?: string, password?: string) => {
       cy.request({
         method: 'POST',
         url: `https://${domain}/oauth/token`,
+        // log: false keeps the password and client_secret out of the Cypress
+        // Command Log (and any CI screenshots/console dumps of it).
+        log: false,
         body: {
           grant_type: 'password',
           username: user,
@@ -115,11 +118,18 @@ Cypress.Commands.add('loginByApi', (username?: string, password?: string) => {
         }
 
         // Establish the app origin, then seed the cache the SDK reads on boot.
+        // getTokenSilently reconstructs THIS exact key and reads it directly, so
+        // seeding the single entry is normally enough.
+        //
+        // ⚠️ VERIFY ON YOUR TENANT: newer @auth0/auth0-spa-js versions may also
+        // keep a key "manifest" entry and refuse to use a cache whose key isn't
+        // listed there. If the app doesn't boot authenticated, log in for real
+        // once, inspect ALL `@@auth0spajs@@*` keys in localStorage, and
+        // replicate every one of them here. (I could not verify this against a
+        // live tenant, so I deliberately do NOT guess the manifest key format.)
         cy.visit('/')
         cy.window({ log: false }).then((win) => {
           win.localStorage.setItem(cacheKey, JSON.stringify(cacheValue))
-          // auth0-spa-js also tracks which keys exist:
-          win.localStorage.setItem('@@auth0spajs@@::' + clientId + '::' + audience + '::' + scope + '::index', '0')
         })
       })
     },

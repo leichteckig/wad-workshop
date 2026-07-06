@@ -58,10 +58,11 @@ describe('Exercise 3 — Passwordless email login', () => {
 
       // Step 3: back on Auth0, submit the code.
       cy.origin(domain, { args: { code } }, ({ code }) => {
-        cy.get('input[name="code"], input[type="text"]')
-          .filter(':visible')
-          .first()
-          .type(code)
+        // Target the OTP field by its stable `name` attribute only. A previous
+        // `input[type="text"]` fallback was removed: on tenants that render a
+        // segmented one-box-per-digit OTP control, `.first()` would have typed
+        // all six digits into the first box. Verify the name on your tenant.
+        cy.get('input[name="code"]').type(code)
         cy.get('button[type="submit"]').filter(':visible').first().click()
       })
     })

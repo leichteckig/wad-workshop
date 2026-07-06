@@ -20,7 +20,7 @@
  * FACILITATOR-SCRIPT.md, Exercise 5, for how to present this honestly.
  */
 describe('Exercise 5b — Passkeys against Auth0 (reference)', () => {
-  it.skip('logs in with an enrolled passkey via Auth0 Universal Login', () => {
+  it.skip('[reference — adapt selectors on your tenant] passkey login via Auth0 Universal Login → authenticated', () => {
     const domain = Cypress.env('AUTH0_DOMAIN')
 
     // Attach the virtual authenticator up front so it is present when Auth0
