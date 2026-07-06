@@ -29,7 +29,11 @@ designed to go green for everyone in the room.
 
 - **Goal:** click "Log in" on the live sample and assert the real Auth0 login
   form appears on the `auth0.com` origin.
-- **Task:** implement the `cy.origin(...)` block in the second test.
+- **Task:** the second test ships in a naive, *deliberately failing* state.
+  **Run it first without `cy.origin` and read the error** — Cypress names the
+  other origin and prints the exact `cy.origin(...)` snippet to use. Then move
+  those commands into a `cy.origin()` block to make it pass. (Exercise 1 uses
+  the same fail-first → refactor flow.)
 - **Hints:**
   - The `cy.origin` callback runs in an **isolated context** — outer variables
     aren't visible. Pass data via the `{ args }` option.

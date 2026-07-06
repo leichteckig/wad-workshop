@@ -24,14 +24,24 @@ describe('Exercise 1 — Standard login', () => {
     cy.visit('/')
     cy.get('[data-testid="login-button"]').click()
 
-    // TODO 1: We are now on the Auth0 origin. Wrap the form interaction in
-    //         cy.origin(domain, { args: { username, password } }, ({ username, password }) => { ... }).
-    // TODO 2: Inside: type into input[name="username"] (or email), type the
-    //         password (use { log: false }), click button[type="submit"].
+    // STEP 1 — run the spec NOW, as-is. It will FAIL, and that failure IS the
+    // lesson: after the click we are on the Auth0 origin, and Cypress refuses to
+    // run commands against a different origin. Read the error — it names the
+    // origin and literally tells you to use cy.origin(), snippet included.
+    // (Keep the default timeout so it fails fast; don't add a long { timeout }.)
+    cy.get('input[name="username"], input[name="email"]').type(username)
+    cy.get('input[name="password"]').type(password, { log: false })
+    cy.get('button[type="submit"]').click()
+
+    // STEP 2 — the fix: MOVE the three lines above into a cy.origin() block. The
+    // callback runs in an isolated context, so pass data via { args }:
+    //   cy.origin(domain, { args: { username, password } }, ({ username, password }) => {
+    //     ...the three form lines...
+    //   })
     void domain
 
-    // GOAL (already written — make it pass): back on our app, the header shows
-    // the user and the home page shows the welcome message.
+    // GOAL (make it green): back on our app, the header shows the user and the
+    // home page shows the welcome message.
     cy.get('[data-testid="user-email"]', { timeout: 20000 })
       .should('be.visible')
       .and('contain', username)

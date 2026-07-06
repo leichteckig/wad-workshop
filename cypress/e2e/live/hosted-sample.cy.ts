@@ -26,12 +26,19 @@ describe('Live hosted sample — auth0-vue-sample.netlify.app', () => {
     cy.visit('/')
     cy.contains(/log in/i).click()
 
-    // TODO: we are now on https://leichteckig.eu.auth0.com — a different origin.
-    //       Wrap the assertion in cy.origin(AUTH0_DOMAIN, () => { ... }) and
-    //       assert the login form rendered:
-    //         input[name="username"] or input[name="email"] is visible,
-    //         input[name="password"] exists.
-    //       No credentials needed — we only check the form appears.
+    // STEP 1 — run this NOW. It FAILS on purpose: after the click the app is on
+    // https://leichteckig.eu.auth0.com, a different origin, and Cypress won't run
+    // commands there. Read the error — it names the origin and tells you to use
+    // cy.origin(), even printing the exact snippet. That failure is the lesson.
+    // (No credentials needed — the cross-origin error happens before any login.)
+    cy.get('input[name="username"], input[name="email"]')
+      .filter(':visible')
+      .first()
+      .should('be.visible')
+    cy.get('input[name="password"]').should('exist')
+
+    // STEP 2 — the fix: MOVE the two assertions above into a cy.origin() block:
+    //   cy.origin(AUTH0_DOMAIN, () => { ...the two assertions... })
     void AUTH0_DOMAIN
   })
 
