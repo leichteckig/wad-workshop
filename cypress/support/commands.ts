@@ -1,190 +1,81 @@
 /// <reference path="./index.d.ts" />
+//
+// ┌───────────────────────────────────────────────────────────────────────────┐
+// │ STARTER SCAFFOLD — you implement the TODOs during the workshop.             │
+// │ The full, working solution lives on the `complete` branch.                  │
+// └───────────────────────────────────────────────────────────────────────────┘
 
 // ─────────────────────────────────────────────────────────────────────────────
-// loginViaAuth0Ui — Exercise 1 & 2
-// Drives the real Auth0 Universal Login form. Because Auth0 lives on a different
-// origin than our app, every interaction with the login form must happen inside
-// cy.origin(). Values are passed in via the { args } option — closures do NOT
-// capture outer scope across the origin boundary.
+// loginViaAuth0Ui — used by Exercises 1 & 2
+// Drives the real Auth0 Universal Login form. Auth0 is a DIFFERENT ORIGIN than
+// our app, so every interaction with the form must happen inside cy.origin().
 // ─────────────────────────────────────────────────────────────────────────────
 Cypress.Commands.add('loginViaAuth0Ui', (username?: string, password?: string) => {
   const user = username ?? Cypress.env('AUTH0_USERNAME')
   const pass = password ?? Cypress.env('AUTH0_PASSWORD')
   const domain: string = Cypress.env('AUTH0_DOMAIN')
 
-  cy.session(
-    ['auth0-ui', user],
-    () => {
-      cy.visit('/')
-      cy.get('[data-testid="login-button"]').click()
-
-      // We are now on https://<tenant>.auth0.com — a different origin.
-      cy.origin(
-        domain,
-        { args: { user, pass } },
-        ({ user, pass }) => {
-          // NOTE: The Universal Login markup depends on your tenant's template
-          // (New Universal Login vs Classic) and enabled connections. These
-          // selectors match the default New Universal Login. Verify on YOUR
-          // tenant and adjust if needed.
-          cy.get('input[name="username"], input[name="email"]')
-            .filter(':visible')
-            .first()
-            .type(user)
-          cy.get('input[name="password"]').type(pass, { log: false })
-          cy.get('button[type="submit"][name="action"], button[type="submit"]')
-            .filter(':visible')
-            .first()
-            .click()
-        },
-      )
-
-      // Back on our app after the callback round-trip.
-      cy.get('[data-testid="user-email"]', { timeout: 20000 }).should('exist')
-    },
-    {
-      validate() {
-        // Cheap check that the cached session is still good.
-        cy.visit('/')
-        cy.get('[data-testid="user-email"]').should('exist')
-      },
-    },
-  )
+  // TODO 1: Wrap everything in cy.session(['auth0-ui', user], setup, { validate })
+  //         so the UI login only runs once and is restored on later calls.
+  // TODO 2: In the setup function: cy.visit('/'), click [data-testid="login-button"].
+  // TODO 3: cy.origin(domain, { args: { user, pass } }, ({ user, pass }) => { ... })
+  //         Remember: the callback is an ISOLATED context — outer variables are
+  //         not in scope, data must arrive through { args }.
+  // TODO 4: Inside the callback, type the username/email + password and submit.
+  // TODO 5: Back on our app, assert [data-testid="user-email"] exists.
+  // Hint: password field — use { log: false } so it stays out of the log.
+  void user
+  void pass
+  void domain
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// loginByApi — Exercise 4
-// Skips the UI entirely: fetch tokens via the Resource Owner Password Grant,
-// then seed the auth0-spa-js cache so the SPA boots authenticated.
-//
-// ⚠️ HONEST CAVEAT: the localStorage cache shape below mirrors
-// @auth0/auth0-spa-js v2 internals. It is version-sensitive. If Auth0 bumps the
-// SDK and changes the cache format, this seed must be updated. If you only need
-// an access token to hit your API in cy.request, prefer that simpler path and
-// skip the cache seeding (see FACILITATOR-SCRIPT.md, Exercise 4).
+// loginByApi — used by Exercise 4 (programmatic login)
+// Skips the UI: fetch tokens via the Resource Owner Password Grant, then seed
+// the @auth0/auth0-spa-js cache in localStorage so the SPA boots authenticated.
+// (Only works because our app uses cacheLocation: 'localstorage'.)
 // ─────────────────────────────────────────────────────────────────────────────
 Cypress.Commands.add('loginByApi', (username?: string, password?: string) => {
   const user = username ?? Cypress.env('AUTH0_USERNAME')
   const pass = password ?? Cypress.env('AUTH0_PASSWORD')
-  const domain: string = Cypress.env('AUTH0_DOMAIN')
-  const clientId: string = Cypress.env('AUTH0_CLIENT_ID')
-  const clientSecret: string = Cypress.env('AUTH0_CLIENT_SECRET')
-  const audience: string = Cypress.env('AUTH0_AUDIENCE') || 'default'
-  const scope = 'openid profile email'
 
-  cy.session(
-    ['auth0-api', user],
-    () => {
-      cy.request({
-        method: 'POST',
-        url: `https://${domain}/oauth/token`,
-        // log: false keeps the password and client_secret out of the Cypress
-        // Command Log (and any CI screenshots/console dumps of it).
-        log: false,
-        body: {
-          grant_type: 'password',
-          username: user,
-          password: pass,
-          audience: Cypress.env('AUTH0_AUDIENCE') || undefined,
-          scope,
-          client_id: clientId,
-          client_secret: clientSecret,
-        },
-      }).then(({ body }) => {
-        const { access_token, id_token, expires_in, token_type } = body
-        const claims = JSON.parse(
-          decodeURIComponent(
-            escape(window.atob(id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))),
-          ),
-        )
-
-        const cacheKey = `@@auth0spajs@@::${clientId}::${audience}::${scope}`
-        const cacheValue = {
-          body: {
-            client_id: clientId,
-            access_token,
-            id_token,
-            scope,
-            expires_in,
-            token_type: token_type || 'Bearer',
-            audience,
-            oauthTokenScope: scope,
-            decodedToken: {
-              claims: { ...claims, __raw: id_token },
-              user: claims,
-            },
-          },
-          expiresAt: Math.floor(Date.now() / 1000) + expires_in,
-        }
-
-        // Establish the app origin, then seed the cache the SDK reads on boot.
-        // getTokenSilently reconstructs THIS exact key and reads it directly, so
-        // seeding the single entry is normally enough.
-        //
-        // ⚠️ VERIFY ON YOUR TENANT: newer @auth0/auth0-spa-js versions may also
-        // keep a key "manifest" entry and refuse to use a cache whose key isn't
-        // listed there. If the app doesn't boot authenticated, log in for real
-        // once, inspect ALL `@@auth0spajs@@*` keys in localStorage, and
-        // replicate every one of them here. (I could not verify this against a
-        // live tenant, so I deliberately do NOT guess the manifest key format.)
-        cy.visit('/')
-        cy.window({ log: false }).then((win) => {
-          win.localStorage.setItem(cacheKey, JSON.stringify(cacheValue))
-        })
-      })
-    },
-    {
-      validate() {
-        cy.visit('/profile')
-        cy.get('[data-testid="profile"]', { timeout: 15000 }).should('be.visible')
-      },
-    },
-  )
+  // TODO 1: Wrap in cy.session(['auth0-api', user], setup, { validate }).
+  // TODO 2: cy.request POST https://<AUTH0_DOMAIN>/oauth/token with
+  //         grant_type 'password', username, password, client_id, client_secret,
+  //         scope 'openid profile email'. Use { log: false } (secrets!).
+  // TODO 3: Decode the id_token payload to get the user claims.
+  // TODO 4: Build the cache key `@@auth0spajs@@::<clientId>::<audience>::<scope>`
+  //         and a cache value { body: {...}, expiresAt }.
+  // TODO 5: cy.visit('/'), then set the item in window.localStorage.
+  // Hint: the exact cache shape mirrors auth0-spa-js internals — inspect a real
+  //       logged-in session's localStorage if it doesn't boot authenticated.
+  void user
+  void pass
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Virtual WebAuthn authenticator — Exercise 5
-// Uses the Chrome DevTools Protocol WebAuthn domain through Cypress's
-// remote:debugger:protocol automation. Chrome-family browsers only.
+// Virtual WebAuthn authenticator — used by Exercise 5 (passkeys)
+// Chrome DevTools Protocol lets us attach a FAKE authenticator so
+// navigator.credentials.create/get resolve with no real hardware.
+// Reach CDP via Cypress.automation('remote:debugger:protocol', { command, params }).
+// Chrome-family browsers only.
 // ─────────────────────────────────────────────────────────────────────────────
 Cypress.Commands.add('addVirtualAuthenticator', () => {
-  return cy
-    .wrap(
-      Cypress.automation('remote:debugger:protocol', {
-        command: 'WebAuthn.enable',
-        params: { enableUI: false },
-      }),
-      { log: false },
-    )
-    .then(() =>
-      Cypress.automation('remote:debugger:protocol', {
-        command: 'WebAuthn.addVirtualAuthenticator',
-        params: {
-          options: {
-            protocol: 'ctap2',
-            transport: 'internal',
-            hasResidentKey: true,
-            hasUserVerification: true,
-            isUserVerified: true,
-            automaticPresenceSimulation: true,
-          },
-        },
-      }),
-    )
-    .then((result: { authenticatorId: string }) => {
-      Cypress.log({ name: 'webauthn', message: `authenticator ${result.authenticatorId}` })
-      return result.authenticatorId
-    })
+  // TODO 1: Cypress.automation('remote:debugger:protocol', {
+  //           command: 'WebAuthn.enable', params: { enableUI: false } })
+  //         It returns a Promise — wrap with cy.wrap(...) to enter the queue.
+  // TODO 2: .then(() => Cypress.automation('remote:debugger:protocol', {
+  //           command: 'WebAuthn.addVirtualAuthenticator',
+  //           params: { options: { protocol: 'ctap2', transport: 'internal',
+  //             hasResidentKey: true, hasUserVerification: true,
+  //             isUserVerified: true, automaticPresenceSimulation: true } } }))
+  // TODO 3: .then(result => return result.authenticatorId) so callers can remove it.
 })
 
 Cypress.Commands.add('removeVirtualAuthenticator', (authenticatorId: string) => {
-  cy.wrap(
-    Cypress.automation('remote:debugger:protocol', {
-      command: 'WebAuthn.removeVirtualAuthenticator',
-      params: { authenticatorId },
-    }),
-    { log: false },
-  )
+  // TODO: Cypress.automation('remote:debugger:protocol', {
+  //   command: 'WebAuthn.removeVirtualAuthenticator', params: { authenticatorId } })
+  void authenticatorId
 })
 
 export {}

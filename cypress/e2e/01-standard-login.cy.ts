@@ -1,15 +1,15 @@
 /**
- * Exercise 1 — Standard login (username + password)
- * -------------------------------------------------
- * Goal: log in through the Auth0 Universal Login form and assert the app shows
- * the authenticated state. This is the first encounter with cy.origin(): the
- * login form lives on the Auth0 domain, a different origin than our app.
+ * Exercise 1 — Standard login (username + password)   [STARTER]
+ * -------------------------------------------------------------
+ * Log in through Auth0's Universal Login form and assert the app shows the
+ * authenticated state. First encounter with cy.origin(): the form lives on the
+ * Auth0 domain, a different origin than our app.
  *
- * ⚠️ Runs against a REAL Auth0 tenant. Requires .env with VITE_AUTH0_* and
- * CYPRESS_AUTH0_USERNAME / CYPRESS_AUTH0_PASSWORD. Selectors match the default
- * New Universal Login — verify against your tenant. See FACILITATOR-SCRIPT.md.
+ * The first test is given as a worked example. Implement the TODOs in the rest.
+ * Full solution: `complete` branch. Needs .env (see README).
  */
 describe('Exercise 1 — Standard login', () => {
+  // ✅ Worked example — a plain, same-origin test to anchor the pattern.
   it('shows the anonymous state before login', () => {
     cy.visit('/')
     cy.get('[data-testid="anon-message"]').should('be.visible')
@@ -24,20 +24,14 @@ describe('Exercise 1 — Standard login', () => {
     cy.visit('/')
     cy.get('[data-testid="login-button"]').click()
 
-    cy.origin(
-      domain,
-      { args: { username, password } },
-      ({ username, password }) => {
-        cy.get('input[name="username"], input[name="email"]')
-          .filter(':visible')
-          .first()
-          .type(username)
-        cy.get('input[name="password"]').type(password, { log: false })
-        cy.get('button[type="submit"]').filter(':visible').first().click()
-      },
-    )
+    // TODO 1: We are now on the Auth0 origin. Wrap the form interaction in
+    //         cy.origin(domain, { args: { username, password } }, ({ username, password }) => { ... }).
+    // TODO 2: Inside: type into input[name="username"] (or email), type the
+    //         password (use { log: false }), click button[type="submit"].
+    void domain
 
-    // Back on the app: header shows the user, home shows the welcome message.
+    // GOAL (already written — make it pass): back on our app, the header shows
+    // the user and the home page shows the welcome message.
     cy.get('[data-testid="user-email"]', { timeout: 20000 })
       .should('be.visible')
       .and('contain', username)
@@ -45,7 +39,8 @@ describe('Exercise 1 — Standard login', () => {
   })
 
   it('reuses the cached session via the custom command', () => {
-    // Second login is instant — cy.session restores it instead of re-driving UI.
+    // TODO: implement loginViaAuth0Ui in cypress/support/commands.ts, then this
+    //       second login should be instant (restored by cy.session).
     cy.loginViaAuth0Ui()
     cy.visit('/profile')
     cy.get('[data-testid="profile-email"]').should('contain', Cypress.env('AUTH0_USERNAME'))

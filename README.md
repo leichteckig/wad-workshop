@@ -4,8 +4,11 @@ Workshop base repository for **"You Shall Not Pass — An Introduction to Testin
 Authentication"** (WeAreDevelopers World Congress). A tiny **Vue 3 + Vite**
 single-page app wired to **Auth0**, with one **Cypress** spec per exercise.
 
-Every exercise lives in `cypress/e2e/`. The `main` branch contains **all
-solutions**. Follow along, break things, and see what green looks like.
+> **This is the starting point.** Every spec in `cypress/e2e/` is a guided
+> scaffold — implement the `// TODO`s to make the goal assertions pass. The
+> full, working solution lives on the **`complete` branch**
+> (`git switch complete`). Your exercise instructions are in
+> **[`EXERCISES.md`](EXERCISES.md)**.
 
 ---
 
@@ -13,16 +16,17 @@ solutions**. Follow along, break things, and see what green looks like.
 
 | # | Exercise | Spec | Runs offline? |
 |---|----------|------|---------------|
-| 1 | Standard login (username + password) via Auth0 Universal Login | `01-standard-login.cy.ts` | ❌ needs Auth0 tenant |
-| 2 | Cross-origin mechanics with `cy.origin()` (+ logout, social discussion) | `02-cy-origin.cy.ts` | ❌ needs Auth0 tenant |
-| 3 | Passwordless email login (one-time code via Mailosaur) | `03-passwordless.cy.ts` | ❌ needs tenant + Mailosaur |
+| 🖐️ 1 | **First `cy.origin` test** against the live hosted sample | `live/hosted-sample.cy.ts` | ✅ **yes** (no-creds tests) |
+| 🖐️ 2 | **Passkeys / WebAuthn** with a virtual authenticator | `05-passkeys-playground.cy.ts` | ✅ **yes, fully local** |
+| 1 | Standard login (username + password) via Auth0 | `01-standard-login.cy.ts` | ❌ needs Auth0 tenant |
+| 2 | Cross-origin mechanics with `cy.origin()` | `02-cy-origin.cy.ts` | ❌ needs Auth0 tenant |
+| 3 | Passwordless email login (Mailosaur) | `03-passwordless.cy.ts` | ❌ needs tenant + Mailosaur |
 | 4 | Programmatic login + `cy.session()` | `04-programmatic-login.cy.ts` | ❌ needs tenant (ROPG) |
-| 5 | **Passkeys / WebAuthn** with a virtual authenticator | `05-passkeys-playground.cy.ts` | ✅ **yes, fully local** |
 | 5b | Passkeys against real Auth0 (reference, `.skip`) | `05b-passkeys-auth0.cy.ts` | ❌ reference only |
 
-> **Exercise 5 is the one you can run right now** with zero configuration — it
-> proves the passkey testing technique offline. Everything else talks to a real
-> Auth0 tenant (that was a deliberate design choice for this workshop).
+The 🖐️ two are the core hands-on exercises (they go green for everyone). The
+rest need a configured Auth0 tenant and are usually facilitator demos or
+follow-along at home. See **[`EXERCISES.md`](EXERCISES.md)** for the tasks.
 
 ---
 
@@ -40,40 +44,27 @@ npm install
 ### Quick smoke test (no Auth0 needed)
 
 ```bash
-npm run test:passkeys
+npm run test:passkeys   # once you've implemented Hands-on 2
 ```
-
-This starts the dev server and runs the passkey playground spec in Chrome. You
-should see **2 passing**. If that works, your machine is ready.
 
 ---
 
-## Auth0 tenant setup (for Exercises 1–4)
+## Auth0 tenant setup (for the tenant-based exercises)
 
-You need an Auth0 tenant. **Use a dedicated test tenant** — several settings
-below (Password grant, disabled brute-force protection) should never touch
-production.
+Use a **dedicated test tenant** — several settings below (Password grant,
+disabled brute-force protection) should never touch production.
 
-1. **Application** → create a *Single Page Application*.
-   - **Allowed Callback URLs:** `http://localhost:3000`
-   - **Allowed Logout URLs:** `http://localhost:3000`
-   - **Allowed Web Origins:** `http://localhost:3000`
-   - Copy the **Domain** and **Client ID** into `.env`.
-2. **Database connection** (`Username-Password-Authentication`) enabled for the
-   app, with a **test user** you control. Put its credentials in `.env`.
-3. *(Optional but recommended)* **API** (Applications → APIs) with an
-   identifier; set `VITE_AUTH0_AUDIENCE` so tokens are inspectable JWTs.
-4. *(Exercise 3)* **Passwordless → Email** connection enabled for the app, and a
-   [Mailosaur](https://mailosaur.com) account. Point Auth0's email provider at
-   your Mailosaur SMTP inbox, or use a Mailosaur inbox address as the test user.
-5. *(Exercise 4)* Enable the **Password grant** on a **test-only** app
-   (Advanced Settings → Grant Types → *Password*) and set a **Default
-   Directory**. Put the client secret in `CYPRESS_AUTH0_CLIENT_SECRET`.
-6. *(Exercise 5b)* Enable **Passkeys** (Authentication → Database → Passkeys)
-   and enroll a passkey for a user. This one is a *reference*, not a guaranteed
-   green test — see the spec and facilitator script.
-
-### Configure environment
+1. **Application** → *Single Page Application*.
+   - **Allowed Callback / Logout URLs** and **Web Origins:** `http://localhost:3000`
+   - Copy **Domain** and **Client ID** into `.env`.
+2. **Database connection** (`Username-Password-Authentication`) with a **test
+   user**. Put the credentials in `.env`.
+3. *(Optional)* **API** with an identifier; set `VITE_AUTH0_AUDIENCE` for JWTs.
+4. *(Exercise 3)* **Passwordless → Email** connection + a
+   [Mailosaur](https://mailosaur.com) inbox.
+5. *(Exercise 4)* Enable the **Password grant** on a **test-only** app + a
+   **Default Directory**; set `CYPRESS_AUTH0_CLIENT_SECRET`.
+6. *(Exercise 5b)* Enable **Passkeys** and enroll a passkey for a user.
 
 ```bash
 cp .env.example .env
@@ -91,11 +82,12 @@ read by `cypress.config.ts` and stay out of the bundle.
 npm run dev          # start the app on http://localhost:3000
 npm run cy:open      # open Cypress interactively (Chrome)
 npm run cy:run       # run all specs headless
-npm test             # start server + run all specs (CI-style)
+npm run cy:run:live  # run the live hosted-sample spec (Hands-on 1)
+npm run test:passkeys # dev server + passkey spec (Hands-on 2)
 ```
 
 Specs that need configuration you haven't provided **skip themselves** rather
-than failing (Exercises 3 and 4). Exercises 1 and 2 assume a configured tenant.
+than failing (Exercises 3, 4, and the live full-login test).
 
 ---
 
@@ -104,21 +96,14 @@ than failing (Exercises 3 and 4). Exercises 1 and 2 assume a configured tenant.
 ```
 src/                     # the app under test (Vue 3 + @auth0/auth0-vue)
 public/
-  webauthn-playground.html   # dependency-free WebAuthn page for Exercise 5
+  webauthn-playground.html   # dependency-free WebAuthn page for Hands-on 2
 cypress/
-  e2e/                   # one spec per exercise
+  e2e/                   # one scaffolded spec per exercise (+ live/)
   support/
-    commands.ts          # loginViaAuth0Ui, loginByApi, addVirtualAuthenticator
+    commands.ts          # loginViaAuth0Ui, loginByApi, addVirtualAuthenticator (scaffolds)
     index.d.ts           # types for the custom commands
 cypress.config.ts        # baseUrl, env wiring, experimental flags
+EXERCISES.md             # your task list + hints
 ```
 
-## Honest limitations
-
-The Auth0-dependent specs (1–4, 5b) are **correct reference solutions** written
-to current best practice, but they were **not executed against a live tenant**
-while preparing this repo — they depend on your tenant's configuration, UI
-template, and SDK version. Selectors for Auth0 Universal Login and the
-`auth0-spa-js` cache shape in `loginByApi` are the most likely things to need a
-small adjustment on your tenant. The passkey playground spec (Exercise 5) **was
-run and verified green.** See `FACILITATOR-SCRIPT.md` for the details.
+**Solutions:** `git switch complete`. **Come back:** `git switch main`.
