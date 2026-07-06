@@ -58,25 +58,21 @@ designed to go green for everyone in the room.
   - `Cypress.automation(...)` returns a Promise — `cy.wrap(...)` it.
   - Chromium only (the spec skips itself elsewhere).
 
-## Optional / follow-along exercises
+## More exercises (on the `complete` branch)
 
-These need a configured Auth0 tenant and are usually shown as facilitator demos
-or done at home against your own tenant.
+`main` intentionally ships only the two hands-on exercises above. The rest need
+a configured Auth0 tenant and live on the **`complete` branch** as full, working
+reference solutions — `git switch complete` to explore them:
 
-- **Exercise 1 — Standard login** (`01-standard-login.cy.ts`): build
-  `loginViaAuth0Ui` with `cy.origin` + `cy.session`.
-- **Exercise 2 — cy.origin mechanics** (`02-cy-origin.cy.ts`): args passing,
-  logout across origins. *Social login is discussion only — never automate real
-  providers.*
-- **Exercise 3 — Passwordless** (`03-passwordless.cy.ts`): read a one-time code
-  from a real inbox (Mailosaur). Skips without Mailosaur env.
-- **Exercise 4 — Programmatic login** (`04-programmatic-login.cy.ts`): get tokens
-  via the API and seed the `auth0-spa-js` cache; cache with `cy.session`. Skips
-  without a client secret.
-- **Exercise 5b — Passkeys vs Auth0** (`05b-passkeys-auth0.cy.ts`): reference to
-  adapt on your tenant.
+- **Standard login** — build `loginViaAuth0Ui` with `cy.origin` + `cy.session`.
+- **cy.origin mechanics** — args passing, logout across origins. *Social login
+  is discussion only — never automate real providers.*
+- **Passwordless** — read a one-time code from a real inbox (Mailosaur).
+- **Programmatic login** — get tokens via the API and seed the `auth0-spa-js`
+  cache; cache with `cy.session`.
+- **Passkeys vs Auth0** — reference to adapt on your own tenant.
 
 ## Stuck?
 
-`git switch complete` to see the full solution for any exercise, then
-`git switch main` to come back. No shame in it.
+`git switch complete` to see the full solution, then `git switch main` to come
+back. No shame in it.

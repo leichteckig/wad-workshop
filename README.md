@@ -18,15 +18,15 @@ single-page app wired to **Auth0**, with one **Cypress** spec per exercise.
 |---|----------|------|---------------|
 | 🖐️ 1 | **First `cy.origin` test** against the live hosted sample | `live/hosted-sample.cy.ts` | ✅ **yes** (no-creds tests) |
 | 🖐️ 2 | **Passkeys / WebAuthn** with a virtual authenticator | `05-passkeys-playground.cy.ts` | ✅ **yes, fully local** |
-| 1 | Standard login (username + password) via Auth0 | `01-standard-login.cy.ts` | ❌ needs Auth0 tenant |
-| 2 | Cross-origin mechanics with `cy.origin()` | `02-cy-origin.cy.ts` | ❌ needs Auth0 tenant |
-| 3 | Passwordless email login (Mailosaur) | `03-passwordless.cy.ts` | ❌ needs tenant + Mailosaur |
-| 4 | Programmatic login + `cy.session()` | `04-programmatic-login.cy.ts` | ❌ needs tenant (ROPG) |
-| 5b | Passkeys against real Auth0 (reference, `.skip`) | `05b-passkeys-auth0.cy.ts` | ❌ reference only |
 
-The 🖐️ two are the core hands-on exercises (they go green for everyone). The
-rest need a configured Auth0 tenant and are usually facilitator demos or
-follow-along at home. See **[`EXERCISES.md`](EXERCISES.md)** for the tasks.
+These are the two hands-on exercises for the 2-hour workshop — both go green for
+everyone with no Auth0 tenant required. See **[`EXERCISES.md`](EXERCISES.md)** for
+the tasks.
+
+> **More exercises on the `complete` branch.** Standard login, deeper
+> `cy.origin` mechanics, passwordless email, programmatic login + `cy.session`,
+> and passkeys-against-Auth0 all live there as full, working reference solutions
+> (they need a configured Auth0 tenant). `git switch complete` to explore them.
 
 ---
 
@@ -49,61 +49,55 @@ npm run test:passkeys   # once you've implemented Hands-on 2
 
 ---
 
-## Auth0 tenant setup (for the tenant-based exercises)
+## Configuration
 
-Use a **dedicated test tenant** — several settings below (Password grant,
-disabled brute-force protection) should never touch production.
+Neither hands-on exercise needs your own Auth0 tenant:
 
-1. **Application** → *Single Page Application*.
-   - **Allowed Callback / Logout URLs** and **Web Origins:** `http://localhost:3000`
-   - Copy **Domain** and **Client ID** into `.env`.
-2. **Database connection** (`Username-Password-Authentication`) with a **test
-   user**. Put the credentials in `.env`.
-3. *(Optional)* **API** with an identifier; set `VITE_AUTH0_AUDIENCE` for JWTs.
-4. *(Exercise 3)* **Passwordless → Email** connection + a
-   [Mailosaur](https://mailosaur.com) inbox.
-5. *(Exercise 4)* Enable the **Password grant** on a **test-only** app + a
-   **Default Directory**; set `CYPRESS_AUTH0_CLIENT_SECRET`.
-6. *(Exercise 5b)* Enable **Passkeys** and enroll a passkey for a user.
+- **Hands-on 2 (passkeys)** runs fully offline.
+- **Hands-on 1 (live)** targets the public hosted sample; the first two tests
+  need no credentials. Only its optional full-login test needs credentials for
+  the sample's tenant — set `CYPRESS_LIVE_USERNAME` / `CYPRESS_LIVE_PASSWORD`.
 
 ```bash
-cp .env.example .env
-# then fill in the values
+cp .env.example .env   # optional — only for the live full-login test
 ```
 
 `.env` is git-ignored. `VITE_*` vars reach the browser app; `CYPRESS_*` vars are
 read by `cypress.config.ts` and stay out of the bundle.
+
+> The tenant-based exercises on the `complete` branch (standard login,
+> passwordless, programmatic) come with their own full Auth0 setup notes.
 
 ---
 
 ## Running
 
 ```bash
-npm run dev          # start the app on http://localhost:3000
-npm run cy:open      # open Cypress interactively (Chrome)
-npm run cy:run       # run all specs headless
-npm run cy:run:live  # run the live hosted-sample spec (Hands-on 1)
+npm run cy:open       # open Cypress interactively (Chrome)
+npm run cy:run:live   # run the live hosted-sample spec (Hands-on 1)
 npm run test:passkeys # dev server + passkey spec (Hands-on 2)
 ```
 
-Specs that need configuration you haven't provided **skip themselves** rather
-than failing (Exercises 3, 4, and the live full-login test).
+The live full-login test **skips itself** unless `CYPRESS_LIVE_*` is set.
 
 ---
 
 ## How the pieces fit
 
 ```
-src/                     # the app under test (Vue 3 + @auth0/auth0-vue)
 public/
   webauthn-playground.html   # dependency-free WebAuthn page for Hands-on 2
 cypress/
-  e2e/                   # one scaffolded spec per exercise (+ live/)
+  e2e/
+    live/hosted-sample.cy.ts # Hands-on 1 (live cy.origin)
+    05-passkeys-playground.cy.ts # Hands-on 2
   support/
-    commands.ts          # loginViaAuth0Ui, loginByApi, addVirtualAuthenticator (scaffolds)
+    commands.ts          # addVirtualAuthenticator / removeVirtualAuthenticator (scaffolds)
     index.d.ts           # types for the custom commands
 cypress.config.ts        # baseUrl, env wiring, experimental flags
 EXERCISES.md             # your task list + hints
 ```
+
+`src/` still holds the Vue app used by the tenant-based exercises on `complete`.
 
 **Solutions:** `git switch complete`. **Come back:** `git switch main`.
