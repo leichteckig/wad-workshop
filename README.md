@@ -19,10 +19,17 @@ solutions**. Follow along, break things, and see what green looks like.
 | 4 | Programmatic login + `cy.session()` | `04-programmatic-login.cy.ts` | ❌ needs tenant (ROPG) |
 | 5 | **Passkeys / WebAuthn** with a virtual authenticator | `05-passkeys-playground.cy.ts` | ✅ **yes, fully local** |
 | 5b | Passkeys against real Auth0 (reference, `.skip`) | `05b-passkeys-auth0.cy.ts` | ❌ reference only |
+| Live | `cy.origin` against the hosted sample (`auth0-vue-sample.netlify.app`) | `live/hosted-sample.cy.ts` | ✅ **partly** (no-creds tests) |
 
-> **Exercise 5 is the one you can run right now** with zero configuration — it
-> proves the passkey testing technique offline. Everything else talks to a real
-> Auth0 tenant (that was a deliberate design choice for this workshop).
+> **Exercise 5 and the no-credentials Live tests run right now** with zero
+> configuration — they prove the passkey technique offline and the `cy.origin`
+> handoff against a real IdP. Everything credential-dependent talks to a real
+> Auth0 tenant (a deliberate design choice for this workshop).
+>
+> **Running the workshop?** `FACILITATOR-SCRIPT.md` groups these into
+> **Hands-on** (Live `cy.origin` + Passkeys — everyone runs to green), **Demo**
+> (programmatic login), and **Discussion** (social, passwordless, Auth0
+> passkeys). Run `npm run cy:run:live` for the Live tests.
 
 ---
 
