@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebAuthn Playground — You Shall Not Pass</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+      button { padding: 0.5rem 1rem; margin-right: 0.5rem; cursor: pointer; }
+      .status { margin-top: 1rem; padding: 0.75rem; border-radius: 6px; background: #8881; }
+      code { word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>🔑 WebAuthn Playground</h1>
+    <p>
+      A dependency-free WebAuthn (passkey) ceremony that runs entirely in the
+      browser. With a CDP virtual authenticator attached, both steps resolve
+      automatically — no real fingerprint, security key, or server required.
+    </p>
+
+    <button id="register" data-testid="register">1. Register passkey</button>
+    <button id="authenticate" data-testid="authenticate">2. Authenticate</button>
+
+    <div class="status">
+      <div>Registration: <strong data-testid="register-status">idle</strong></div>
+      <div>Credential ID: <code data-testid="credential-id"></code></div>
+      <div>Authentication: <strong data-testid="auth-status">idle</strong></div>
+    </div>
+
+    <script>
+      // --- tiny helpers ------------------------------------------------------
+      const rpId = location.hostname // 'localhost' in the workshop
+      const enc = (buf) =>
+        btoa(String.fromCharCode(...new Uint8Array(buf)))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '')
+      const dec = (b64url) => {
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/')
+        const bin = atob(b64)
+        return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+      }
+      const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n))
+
+      let storedCredentialId = null
+
+      const $ = (id) => document.querySelector(`[data-testid="${id}"]`)
+
+      // --- 1. Registration (navigator.credentials.create) --------------------
+      document.getElementById('register').addEventListener('click', async () => {
+        $('register-status').textContent = 'pending'
+        try {
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge: randomBytes(32),
+              rp: { name: 'YSNP Playground', id: rpId },
+              user: {
+                id: randomBytes(16),
+                name: 'test-user@example.com',
+                displayName: 'Test User',
+              },
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 }, // ES256
+                { type: 'public-key', alg: -257 }, // RS256
+              ],
+              authenticatorSelection: {
+                residentKey: 'required',
+                userVerification: 'required',
+              },
+              timeout: 60000,
+              attestation: 'none',
+            },
+          })
+          storedCredentialId = enc(credential.rawId)
+          $('credential-id').textContent = storedCredentialId
+          $('register-status').textContent = 'registered'
+        } catch (err) {
+          $('register-status').textContent = 'error: ' + err.name
+        }
+      })
+
+      // --- 2. Authentication (navigator.credentials.get) ---------------------
+      document.getElementById('authenticate').addEventListener('click', async () => {
+        $('auth-status').textContent = 'pending'
+        try {
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: randomBytes(32),
+              rpId,
+              userVerification: 'required',
+              allowCredentials: storedCredentialId
+                ? [{ type: 'public-key', id: dec(storedCredentialId) }]
+                : [],
+              timeout: 60000,
+            },
+          })
+          $('auth-status').textContent = assertion ? 'authenticated' : 'no-assertion'
+        } catch (err) {
+          $('auth-status').textContent = 'error: ' + err.name
+        }
+      })
+    </script>
+  </body>
+</html>

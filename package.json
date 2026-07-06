@@ -1,0 +1,31 @@
+{
+  "name": "you-shall-not-pass",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workshop: An introduction to testing authentication with Cypress (WeAreDevelopers World Congress).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 3000 --strictPort",
+    "cy:open": "cypress open --e2e --browser chrome",
+    "cy:run": "cypress run --e2e --browser chrome",
+    "cy:run:passkeys": "cypress run --e2e --browser chrome --spec cypress/e2e/05-passkeys-playground.cy.ts",
+    "test": "start-server-and-test dev http://localhost:3000 cy:run",
+    "test:passkeys": "start-server-and-test dev http://localhost:3000 cy:run:passkeys"
+  },
+  "dependencies": {
+    "@auth0/auth0-vue": "^2.4.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "cypress": "^14.0.0",
+    "cypress-mailosaur": "^2.16.0",
+    "start-server-and-test": "^2.0.10",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  }
+}
