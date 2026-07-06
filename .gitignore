@@ -8,3 +8,6 @@ cypress/downloads/
 *.log
 .DS_Store
 .vite/
+
+# JetBrains IDE
+.idea/
