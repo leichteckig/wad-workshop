@@ -4,11 +4,13 @@ Workshop base repository for **"You Shall Not Pass — An Introduction to Testin
 Authentication"** (WeAreDevelopers World Congress). A tiny **Vue 3 + Vite**
 single-page app wired to **Auth0**, with one **Cypress** spec per exercise.
 
-> **This is the starting point.** Every spec in `cypress/e2e/` is a guided
-> scaffold — implement the `// TODO`s to make the goal assertions pass. The
-> full, working solution lives on the **`complete` branch**
-> (`git switch complete`). Your exercise instructions are in
+> **This is the starting point.** The specs in `cypress/e2e/` are empty stubs —
+> you build the tests. Your instructions and hints are in
 > **[`EXERCISES.md`](EXERCISES.md)**.
+>
+> Two other branches: **`guardrails`** has the same exercises with in-file
+> step-by-step guidance (incl. the fail-first walkthrough); **`complete`** has
+> the full, working solutions. `git switch guardrails` / `git switch complete`.
 
 ---
 
@@ -92,7 +94,7 @@ cypress/
     live/hosted-sample.cy.ts # Hands-on 1 (live cy.origin)
     05-passkeys-playground.cy.ts # Hands-on 2
   support/
-    commands.ts          # addVirtualAuthenticator / removeVirtualAuthenticator (scaffolds)
+    commands.ts          # addVirtualAuthenticator / removeVirtualAuthenticator (empty stubs)
     index.d.ts           # types for the custom commands
 cypress.config.ts        # baseUrl, env wiring, experimental flags
 EXERCISES.md             # your task list + hints

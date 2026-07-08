@@ -1,9 +1,10 @@
 # 🧩 Exercises — You Shall Not Pass
 
-This is the **starting point**. Every spec in `cypress/e2e/` is a guided
-scaffold: titles, comments, and the **goal assertions** are there — you fill in
-the `// TODO` steps to make them pass. The complete, working solution lives on
-the **`complete` branch** (`git switch complete`) — peek only if you're stuck.
+This is the **starting point**. The specs in `cypress/e2e/` are **empty stubs**
+(just `describe`/`it` titles) — you build the tests from the tasks below. Want
+more scaffolding? The **`guardrails` branch** has the same exercises with
+in-file step-by-step guidance (including the fail-first walkthrough). The full,
+working solutions live on the **`complete` branch** — peek only if stuck.
 
 ## Setup
 
@@ -29,11 +30,10 @@ designed to go green for everyone in the room.
 
 - **Goal:** click "Log in" on the live sample and assert the real Auth0 login
   form appears on the `auth0.com` origin.
-- **Task:** the second test ships in a naive, *deliberately failing* state.
-  **Run it first without `cy.origin` and read the error** — Cypress names the
-  other origin and prints the exact `cy.origin(...)` snippet to use. Then move
-  those commands into a `cy.origin()` block to make it pass. (Exercise 1 uses
-  the same fail-first → refactor flow.)
+- **Task:** write the test. **Try it first *without* `cy.origin`** (just
+  `cy.get` the form fields after the click) and run it — read the error: Cypress
+  names the other origin and prints the exact `cy.origin(...)` snippet. Then wrap
+  your commands in a `cy.origin()` block to make it pass.
 - **Hints:**
   - The `cy.origin` callback runs in an **isolated context** — outer variables
     aren't visible. Pass data via the `{ args }` option.
