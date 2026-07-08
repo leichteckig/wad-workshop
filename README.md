@@ -4,8 +4,9 @@ Workshop base repository for **"You Shall Not Pass — An Introduction to Testin
 Authentication"** (WeAreDevelopers World Congress). A tiny **Vue 3 + Vite**
 single-page app wired to **Auth0**, with one **Cypress** spec per exercise.
 
-Every exercise lives in `cypress/e2e/`. The `main` branch contains **all
-solutions**. Follow along, break things, and see what green looks like.
+Every exercise lives in `cypress/e2e/`. **This `complete` branch contains all
+the solutions** (`main` = empty starting point · `guardrails` = guided, with
+in-file steps). Follow along, break things, and see what green looks like.
 
 ---
 
