@@ -39,7 +39,7 @@ designed to go green for everyone in the room.
     aren't visible. Pass data via the `{ args }` option.
   - No credentials needed: just assert `input[name="username"]` /
     `input[name="password"]` are there.
-  - The third test (full login) is optional and needs `CYPRESS_LIVE_*` creds.
+  - Tip: `npm run cy:open:live` opens Cypress pointed at the hosted sample.
 
 ### 🖐️ Hands-on 2 — Passkeys with a virtual authenticator
 **File:** `cypress/e2e/05-passkeys-playground.cy.ts` · **Run:** `npm run test:passkeys`
@@ -72,7 +72,14 @@ reference solutions — `git switch complete` to explore them:
   cache; cache with `cy.session`.
 - **Passkeys vs Auth0** — reference to adapt on your own tenant.
 
-## Stuck?
+## Stuck? Jump to a checkpoint
 
-`git switch complete` to see the full solution, then `git switch main` to come
-back. No shame in it.
+Don't get left behind — each exercise has a checkpoint branch with it already
+solved, so you can move on:
+
+- Couldn't finish **Hands-on 1**? `git switch checkpoint-1` (Hands-on 1 solved,
+  Hands-on 2 still open) and continue with Hands-on 2.
+- Stuck on **Hands-on 2**? `git switch checkpoint-2` (both solved).
+
+`git switch main` brings you back to the empty start. To see the full solution
+with explanations, `git switch complete`. No shame in any of it.
