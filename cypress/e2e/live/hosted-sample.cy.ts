@@ -26,8 +26,8 @@
 
 const AUTH0_DOMAIN = 'leichteckig.eu.auth0.com'
 
-const username = Cypress.env('LIVE_USERNAME')
-const password = Cypress.env('LIVE_PASSWORD')
+const username = Cypress.env('AUTH0_USERNAME')
+const password = Cypress.env('AUTH0_PASSWORD')
 const hasCredentials = Boolean(username && password)
 
 describe('Live hosted sample — auth0-vue-sample.netlify.app', () => {
