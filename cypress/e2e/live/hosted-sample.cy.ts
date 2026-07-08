@@ -13,7 +13,7 @@
 //       auth0.com origin — a genuine cross-origin (cy.origin) assertion.
 //
 //   TIER 2 — full login round-trip (only runs if you provide credentials):
-//     set CYPRESS_LIVE_USERNAME and CYPRESS_LIVE_PASSWORD for a user that exists
+//     set CYPRESS_AUTH0_USERNAME and CYPRESS_AUTH0_PASSWORD for a user that exists
 //     in the leichteckig tenant. Without them, the test skips itself (never a
 //     fake green).
 //
@@ -55,7 +55,7 @@ describe('Live hosted sample — auth0-vue-sample.netlify.app', () => {
   it('completes a full login round-trip → shows the logged-in state', function () {
     if (!hasCredentials) {
       // Honest skip: no credentials for the leichteckig tenant were provided.
-      cy.log('Skipped: set CYPRESS_LIVE_USERNAME and CYPRESS_LIVE_PASSWORD to run.')
+      cy.log('Skipped: set CYPRESS_AUTH0_USERNAME and CYPRESS_AUTH0_PASSWORD to run.')
       this.skip()
     }
 
