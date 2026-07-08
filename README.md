@@ -51,19 +51,15 @@ npm run test:passkeys   # once you've implemented Hands-on 2
 
 ## Configuration
 
-Neither hands-on exercise needs your own Auth0 tenant:
+Neither hands-on exercise needs your own Auth0 tenant or any credentials:
 
+- **Hands-on 1 (live)** targets the public hosted sample — it only checks that
+  the app loads and hands off to Auth0 (no login is submitted).
 - **Hands-on 2 (passkeys)** runs fully offline.
-- **Hands-on 1 (live)** targets the public hosted sample; the first two tests
-  need no credentials. Only its optional full-login test needs credentials for
-  the sample's tenant — set `CYPRESS_LIVE_USERNAME` / `CYPRESS_LIVE_PASSWORD`.
 
-```bash
-cp .env.example .env   # optional — only for the live full-login test
-```
-
-`.env` is git-ignored. `VITE_*` vars reach the browser app; `CYPRESS_*` vars are
-read by `cypress.config.ts` and stay out of the bundle.
+So you don't need a `.env` for these two. (`cypress.config.ts` wires env vars via
+`Cypress.env()`; `VITE_*` vars reach the browser app — relevant for the
+tenant-based exercises on `complete`.)
 
 > The tenant-based exercises on the `complete` branch (standard login,
 > passwordless, programmatic) come with their own full Auth0 setup notes.
@@ -73,12 +69,11 @@ read by `cypress.config.ts` and stay out of the bundle.
 ## Running
 
 ```bash
-npm run cy:open       # open Cypress interactively (Chrome)
-npm run cy:run:live   # run the live hosted-sample spec (Hands-on 1)
+npm run cy:open       # open Cypress on localhost (Chrome)
+npm run cy:open:live  # open Cypress against the hosted sample (Hands-on 1)
+npm run cy:run:live   # run the live hosted-sample spec headless
 npm run test:passkeys # dev server + passkey spec (Hands-on 2)
 ```
-
-The live full-login test **skips itself** unless `CYPRESS_LIVE_*` is set.
 
 ---
 

@@ -12,6 +12,7 @@
     "cy:run": "cypress run --e2e --browser chrome",
     "cy:run:passkeys": "cypress run --e2e --browser chrome --spec cypress/e2e/05-passkeys-playground.cy.ts",
     "cy:run:live": "cypress run --e2e --browser chrome --config baseUrl=https://auth0-vue-sample.netlify.app --spec cypress/e2e/live/hosted-sample.cy.ts",
+    "cy:open:live": "cypress open --e2e --browser chrome --config baseUrl=https://auth0-vue-sample.netlify.app",
     "test": "start-server-and-test dev http://localhost:3000 cy:run",
     "test:passkeys": "start-server-and-test dev http://localhost:3000 cy:run:passkeys"
   },

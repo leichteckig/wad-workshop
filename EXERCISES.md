@@ -39,7 +39,7 @@ designed to go green for everyone in the room.
     aren't visible. Pass data via the `{ args }` option.
   - No credentials needed: just assert `input[name="username"]` /
     `input[name="password"]` are there.
-  - The third test (full login) is optional and needs `CYPRESS_LIVE_*` creds.
+  - Tip: `npm run cy:open:live` opens Cypress pointed at the hosted sample.
 
 ### 🖐️ Hands-on 2 — Passkeys with a virtual authenticator
 **File:** `cypress/e2e/05-passkeys-playground.cy.ts` · **Run:** `npm run test:passkeys`
