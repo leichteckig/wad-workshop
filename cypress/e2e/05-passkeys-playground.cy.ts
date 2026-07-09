@@ -3,7 +3,11 @@
 // Run with: npm run test:passkeys  (Chromium only)
 
 describe('Passkeys with a virtual authenticator', () => {
-  it('registers a passkey (navigator.credentials.create)', () => {})
+  it('registers a passkey (navigator.credentials.create)', () => {
+    cy.visit('/webauthn-playground.html')
+  })
 
-  it('registers and then authenticates with the passkey (navigator.credentials.get)', () => {})
+  it('registers and then authenticates with the passkey (navigator.credentials.get)', () => {
+    cy.visit('/webauthn-playground.html')
+  })
 })
